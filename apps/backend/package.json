@@ -1,0 +1,27 @@
+{
+  "name": "@signalflow/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/db',{recursive:true});fs.copyFileSync('src/db/schema.sql','dist/db/schema.sql')\"",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "test": "npm run build && node --test dist/test/sprint1SecurityAndWorkflow.test.js dist/test/agentDiagnosticsAndWorkflow.test.js dist/test/guildsAdapter.test.js dist/test/userCompanyProfiler.test.js dist/test/realAgentPipeline.test.js dist/test/cloudByokAuthAndSecurity.test.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@signalflow/shared": "*",
+    "dotenv": "^16.4.5",
+    "fastify": "^4.28.1",
+    "pg": "^8.23.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}

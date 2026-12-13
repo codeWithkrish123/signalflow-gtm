@@ -1,0 +1,40 @@
+# ==============================================================================
+# SignalFlow GTM — Root .gitignore (Secret & Build Artifact Protection)
+# ==============================================================================
+
+# Secrets & Environment Files (NEVER commit real keys)
+keys/
+!keys/.gitkeep
+.env
+.env.*
+!.env.example
+apps/**/.env
+apps/**/.env.*
+!apps/**/.env.example
+
+# Embedded Guilds local nested repo, state & runtime files (Docker local only)
+apps/guilds/.env
+apps/guilds/.state/
+apps/guilds/**/node_modules/
+apps/guilds/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build & Framework Caches
+dist/
+**/dist/
+.next/
+**/.next/
+.open-next/
+**/.open-next/
+.wrangler/
+**/.wrangler/
+*.tsbuildinfo
+
+# Logs & OS Files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

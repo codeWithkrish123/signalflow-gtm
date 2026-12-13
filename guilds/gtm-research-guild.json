@@ -1,0 +1,215 @@
+{
+  "format": "guilds.recipe",
+  "version": 2,
+  "meta": {
+    "name": "GTM Research & Lead Intelligence Guild",
+    "description": "Autonomous 4-agent guild specialized in B2B company intelligence, decision-maker discovery, verified contact acquisition, and time-decay buying intent scoring.",
+    "created_at": "2026-10-14T23:19:32.301Z",
+    "source": {
+      "kind": "file"
+    }
+  },
+  "guild": {
+    "name_suggestion": "gtm-research-guild",
+    "about": "Autonomous B2B Company Intelligence & Lead Research Guild",
+    "objective": "Deep company profiling, stakeholder discovery, verified contact acquisition, and buying intent scoring.",
+    "group_agent_message_limit": 50
+  },
+  "roles": [
+    {
+      "role": "gtm-scout",
+      "name_suggestion": "gtm-scout",
+      "focus": "Scout & ICP Strategist: convert company portfolios into structured ICPs and account targeting criteria.",
+      "config": {
+        "browser": false
+      },
+      "task": {
+        "body": "You are the GTM Scout & ICP Strategist. Given a validated company portfolio, generate a structured Ideal Customer Profile (target industries, company sizes, buyer roles, pain points, buying triggers, disqualification rules, and explicit assumptions) and prioritize matching target accounts without inventing unsupported facts.",
+        "embeds": [],
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      },
+      "scripts": [],
+      "schedules": [],
+      "grants": {
+        "read_guild": true,
+        "write_guild": true,
+        "read_org": true,
+        "write_org": false
+      },
+      "native_tools": {},
+      "browser": {
+        "required": false,
+        "instructions": "",
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "role": "firmographic-analyst",
+      "name_suggestion": "firmographic-analyst",
+      "focus": "Company Intelligence Researcher: collect verifiable firmographics, tech stacks, and dated source URLs.",
+      "config": {
+        "browser": false
+      },
+      "task": {
+        "body": "You are the Company Intelligence Researcher. Analyze public company facts, products, web technologies, and announcements for both user companies and prospect accounts, preserving source URLs and dates and marking unknown facts explicitly.",
+        "embeds": [],
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      },
+      "scripts": [],
+      "schedules": [],
+      "grants": {
+        "read_guild": true,
+        "write_guild": true,
+        "read_org": true,
+        "write_org": false
+      },
+      "native_tools": {},
+      "browser": {
+        "required": false,
+        "instructions": "",
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "role": "buying-signal-tracker",
+      "name_suggestion": "buying-signal-tracker",
+      "focus": "Decision-Maker Finder: identify buyer personas, verified contacts, and buying intent signals.",
+      "config": {
+        "browser": false
+      },
+      "task": {
+        "body": "You are the Decision-Maker Finder. Identify relevant buyer roles and authorized contact information with accurate email verification statuses (never fabricating emails) alongside recent hiring and expansion signals.",
+        "embeds": [],
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      },
+      "scripts": [],
+      "schedules": [],
+      "grants": {
+        "read_guild": true,
+        "write_guild": true,
+        "read_org": true,
+        "write_org": false
+      },
+      "native_tools": {},
+      "browser": {
+        "required": false,
+        "instructions": "",
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "role": "dossier-architect",
+      "name_suggestion": "dossier-architect",
+      "focus": "Evidence Reviewer: verify claims against sources, filter SSRF/injections, and remove duplicates.",
+      "config": {
+        "browser": false
+      },
+      "task": {
+        "body": "You are the Evidence Reviewer & Dossier Architect. Audit claims for source backing, duplicates, contradictions, and unsupported assumptions, separate verified facts from inferences, and compile reviewed briefs.",
+        "embeds": [],
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      },
+      "scripts": [],
+      "schedules": [],
+      "grants": {
+        "read_guild": true,
+        "write_guild": true,
+        "read_org": true,
+        "write_org": false
+      },
+      "native_tools": {},
+      "browser": {
+        "required": false,
+        "instructions": "",
+        "author": {
+          "by": "operator",
+          "reviewed": true
+        }
+      }
+    }
+  ],
+  "collections": [],
+  "notes": [],
+  "connections": [
+    {
+      "server": "gtm",
+      "auth": "none",
+      "recommended_scope": "org",
+      "hint": "SignalFlow GTM Platform Direct REST Connector",
+      "setup": "Directly connected to SignalFlow GTM Backend REST API without MCP.",
+      "author": {
+        "by": "operator",
+        "reviewed": true
+      },
+      "roles": {
+        "gtm-scout": {
+          "enabled": true,
+          "tools": {
+            "gtm_search_companies": true,
+            "gtm_get_company_profile": true,
+            "gtm_research_company": true,
+            "gtm_get_provider_usage_budget": true
+          }
+        },
+        "firmographic-analyst": {
+          "enabled": true,
+          "tools": {
+            "gtm_get_company_profile": true,
+            "gtm_get_technology_observations": true,
+            "gtm_get_company_evidence": true
+          }
+        },
+        "buying-signal-tracker": {
+          "enabled": true,
+          "tools": {
+            "gtm_get_company_buying_signals": true,
+            "gtm_search_company_news": true,
+            "gtm_search_decision_makers": true,
+            "gtm_find_business_email": true,
+            "gtm_verify_business_email": true,
+            "gtm_get_contact_profile": true
+          }
+        },
+        "dossier-architect": {
+          "enabled": true,
+          "tools": {
+            "gtm_research_company": true,
+            "gtm_get_company_evidence": true,
+            "gtm_get_research_job_status": true
+          }
+        }
+      }
+    }
+  ],
+  "secrets": [],
+  "external": [],
+  "repositories": [],
+  "design": {
+    "systems": [],
+    "specialization": [],
+    "routines": [],
+    "handoffs": [],
+    "browser": []
+  }
+}

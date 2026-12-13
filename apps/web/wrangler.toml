@@ -1,0 +1,24 @@
+#:schema ../../node_modules/wrangler/config-schema.json
+name = "signalflow-gtm-web"
+main = ".open-next/worker.js"
+upload_source_maps = true
+compatibility_date = "2026-12-08"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+[vars]
+# Point this to your hosted Render Web Service / Node backend URL (or override via Cloudflare Secrets/Vars):
+BACKEND_API_URL = "https://signalflow-gtm-backend.onrender.com"

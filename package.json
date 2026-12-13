@@ -1,0 +1,33 @@
+{
+  "name": "signalflow-gtm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SignalFlow GTM — Intelligent B2B Lead Discovery, Technographic Detection, and Intent Scoring Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/backend",
+    "apps/web"
+  ],
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "build:cloudflare": "npm run build --workspace=@signalflow/shared && npm run build:cloudflare --workspace=@signalflow/web",
+    "deploy:cloudflare": "npm run deploy:cloudflare --workspace=@signalflow/web",
+    "start": "npm run start --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "keywords": [
+    "gtm",
+    "intent-scoring",
+    "lead-enrichment",
+    "technographics",
+    "nextjs",
+    "fastify",
+    "apollo",
+    "firecrawl",
+    "tavily"
+  ],
+  "author": "",
+  "license": "MIT"
+}

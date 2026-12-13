@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: signalflow-gtm-backend
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm install && npm run build --workspace=@signalflow/shared && npm run build --workspace=@signalflow/backend
+    startCommand: npm run start --workspace=@signalflow/backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4001
+      - key: AUTH_MODE
+        value: required
+      - key: BYOK_STRICT_ISOLATION
+        value: "true"
+      - key: LLM_RUNTIME_MODE
+        value: direct_byok
+      - key: GUILDS_INTEGRATION_ENABLED
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_JWT_SECRET
+        generateValue: true
+      - key: CREDENTIALS_MASTER_KEY
+        generateValue: true
+      # Set ALLOWED_ORIGINS to your Cloudflare Worker URL (e.g. https://signalflow-gtm-web.workers.dev)
+      - key: ALLOWED_ORIGINS
+        sync: false
