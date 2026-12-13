@@ -67,6 +67,13 @@ async function bootstrap() {
     credentials: true,
   });
 
+  server.get('/', async () => ({
+    status: 'ok',
+    service: 'SignalFlow GTM Backend',
+    health: '/health',
+    timestamp: new Date().toISOString(),
+  }));
+
   server.get('/health', async () => ({
     status: 'ok',
     service: 'SignalFlow GTM Backend',
