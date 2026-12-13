@@ -1,0 +1,1 @@
+# Keeps the keys/ folder present in fresh clones while .gitignore ignores all .env files.

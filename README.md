@@ -1,103 +1,143 @@
-# SignalFlow GTM — Lead Discovery & Intent Intelligence Platform
+# SignalFlow GTM — Autonomous Multi-Agent B2B Lead & Buying-Intent Engine
 
-SignalFlow GTM is an autonomous Go-To-Market search and lead intelligence platform built according to the **Claude Architectural Blueprint** with **Node.js & TypeScript end-to-end**.
+[![Live App](https://img.shields.io/badge/Live_Demo-signalflow--gtm.onrender.com-2563EB?style=flat-square)](https://signalflow-gtm.onrender.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=flat-square)](./LICENSE)
+[![Stack: Next.js + Fastify + PostgreSQL](https://img.shields.io/badge/Stack-Next.js_14_%7C_Fastify_4_%7C_PostgreSQL_16-0F172A?style=flat-square)](./docs/ARCHITECTURE.md)
 
-It allows users to define the service they sell, enter any domain or company, and receive a research-backed dossier featuring verified contacts, zero-cost technographics, real-time news & trigger events, and a deterministic 3-pillar intent score with mathematical half-life time decay.
+**SignalFlow GTM** helps founders, GTM engineers, and B2B sales teams figure out **who wants to buy right now, why they need your product today, and who to contact**—without spending hours manually tab-switching across Google, LinkedIn, careers pages, and news feeds.
 
----
+Instead of asking a single LLM prompt to hallucinate leads, SignalFlow GTM coordinates **4 specialized AI agents** backed by live DNS/HTTP/ATS checks, search/enrichment APIs, strict evidence validation, and a **deterministic exponential half-life scoring engine**—with **isolated encrypted BYOK (Bring Your Own Key)** support so everyone can run their own keys cleanly.
 
-## 🌟 Key Architectural Features
-
-1. **100% No-Card / Free Provider Pipeline**:
-   - **Apollo.io**: Contact search & stakeholder identification (free tier API).
-   - **Hunter.io**: Domain email search, syntax pattern discovery, and deliverability verification (free tier API).
-   - **Tavily Search**: Real-time news, PR, funding, and growth trigger event discovery (1,000 free searches/mo, no credit card required).
-   - **Firecrawl**: Deep markdown extraction of `/careers` and `/about` pages (1,000 free credits, no credit card required).
-
-2. **Zero-Cost Native Technographics**:
-   - **DNS Probing**: Native MX, TXT/SPF, and CNAME lookups revealing Google Workspace, Microsoft 365, HubSpot, Zendesk, SendGrid, Mailgun, and Klaviyo at $0 cost and 0 API credits.
-   - **HTTP & Script Tag Fingerprinting**: SSRF-protected scanning of live response headers and HTML script tags for Shopify, Stripe, Next.js, GA4, Segment, and Intercom.
-   - **Careers NLP Extraction**: Detects internal tools (Salesforce, Snowflake, AWS) from active job posts that are never visible on public HTML.
-
-3. **Deterministic 3-Pillar Intent Scoring with Half-Life Time Decay**:
-   - **ICP Fit Score (0–100%)**: Evaluates industry, size, target roles, and required tech.
-   - **Buying Intent Score (0–100%)**: Calculates decayed trigger points using exponential half-life decay:
-     $$\text{Decayed Weight} = \text{Base Weight} \times 0.5^{(\text{age} / \text{half-life})}$$
-   - **Data Confidence Score (0–100%)**: Measures email verification ratio, direct vs inferred tech observations, and source freshness.
-   - **Priority Score**: `(ICP Fit × 0.40) + (Buying Intent × 0.60)`.
-   - **Auto-Generated Evidence-Grounded Pitch**: Cold outreach email tailored to discovered signals and tech stack.
-
-4. **Bring Your Own Keys (BYOK)**:
-   - Users can connect their own free Apollo, Hunter, Tavily, and Firecrawl API keys in the Settings modal.
-   - Runs in full demonstration mode if keys are not provided.
-
-5. **Decoupled Architecture with Next.js BFF Proxy**:
-   - **Frontend**: Next.js 14 App Router, Tailwind CSS, Lucide icons.
-   - **BFF Proxy (`/api/proxy/[...path]`)**: Proxies requests, hides backend URLs, and forwards **Server-Sent Events (SSE)** for live 5-step animation streaming.
-   - **Backend**: Fastify / Node.js TypeScript modular service on port 4000.
+> **Try Live**: [https://signalflow-gtm.onrender.com](https://signalflow-gtm.onrender.com) *(Free tier backend wakes in ~30–50s on the first idle request)*  
+> **Architecture Deep Dive**: [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 
 ---
 
-## 📁 Repository Structure
+## How SignalFlow GTM Works
 
-```
-├── apps/
-│   ├── backend/             # Fastify Node.js TypeScript API (Port 4000)
-│   │   └── src/
-│   │       ├── services/    # DNS, HTTP fingerprinter, Apollo, Hunter, Tavily, Firecrawl
-│   │       ├── routes/      # Enrichment & SSE routes (/v1/enrich, /v1/jobs/:id/stream)
-│   │       └── index.ts     # Fastify server entrypoint
-│   └── web/                 # Next.js 14 Frontend (Port 3000)
-│       ├── app/
-│       │   ├── api/proxy/   # BFF Route Handler (SSE streaming pass-through)
-│       │   └── page.tsx     # Search console & live dossier view
-│       └── components/      # Navbar, SearchHero, ProgressStepper, DossierView, SettingsModal
-└── packages/
-    └── shared/              # Shared Zod schemas, TypeScript types, and scoring engine
+```mermaid
+flowchart LR
+    U["User Browser"] -->|"Same-Origin HTTPS + SSE"| WEB["Next.js 14 Frontend + BFF Proxy"]
+    WEB -->|"Server-to-Server Proxy"| API["Fastify 4 API (:4001)"]
+    API -->|"AES-256-GCM BYOK Vault & Auth"| DB["PostgreSQL 16 (16 Tables)"]
+
+    API -->|"Zero-Cost DNS/HTTP/ATS + APIs"| DATA["Tavily / Serper / Firecrawl / Apollo / Hunter"]
+    API -->|"Cloud: direct_byok"| LLM["Personal BYOK LLM (OpenRouter / OpenAI / Gemini)"]
+    API -.->|"Optional Local: guilds"| GUILDS["Guilds.run Docker (:8080) + 13 MCP Tools"]
+
+    LLM --> PIPELINE
+    GUILDS -.-> PIPELINE
+
+    subgraph PIPELINE["4-Agent Guild Team (gtm-research-guild)"]
+      direction TB
+      A1["1. firmographic-analyst — Profiles company, products & stack with URLs"]
+      A2["2. buying-signal-tracker — Audits real Apollo/Hunter contacts & ATS hiring intent"]
+      A3["3. dossier-architect — Verifies claims, filters SSRF/injections & deduplicates"]
+      A4["4. gtm-scout — Builds ICP strategy, parses NL queries & drafts outreach"]
+      A1 --> A2 --> A3 --> A4
+    end
+
+    PIPELINE --> SCORE["Deterministic 3-Pillar + Half-Life Decay Scoring"]
 ```
 
+### The 4 Specialized Agents (`gtm-research-guild`)
+| Agent Role | Title | What It Does | Hard Guardrail |
+| :--- | :--- | :--- | :--- |
+| **`firmographic-analyst`** | Company Intelligence Researcher | Extracts company profile, offerings, tech stack, and dated `FACT` vs `INFERENCE` claims. | Grounded strictly in fetched site/DNS/HTTP/Tavily/Apollo facts. |
+| **`buying-signal-tracker`** | Decision-Maker Finder | Evaluates stakeholder roles, email statuses, and public ATS hiring signals. | Zero invented names or guessed emails when provider APIs return none. |
+| **`dossier-architect`** | Evidence Reviewer | Audits every claim against source URLs, detects contradictions, and strips weak/unsafe text. | Enforces SSRF URL checks (`EvidenceValidator`) and injection filtering. |
+| **`gtm-scout`** | Scout & ICP Strategist | Converts verified company dossiers into Draft ICPs, parses search prompts, and writes grounded outreach. | Draft ICPs wait in `PENDING_APPROVAL` for explicit human sign-off. |
+
+### Key Capabilities
+- **Zero-Cost Native Signals ($0 API cost)**: DNS probing (`MX`, `TXT/SPF`, `CNAME`), SSRF-safe HTTP/HTML fingerprinting, and ATS job-board scraping (Greenhouse, Lever, Ashby, Workable).
+- **BYOK Enrichment Connectors**: Connect **OpenRouter**, **OpenAI**, or **Google Gemini** + **Tavily**, **Serper.dev**, **Firecrawl**, **Apollo.io**, and **Hunter.io**. Keys are validated before saving and encrypted per workspace with **AES-256-GCM**.
+- **Deterministic 3-Pillar Scoring (`v1.0-halflife`)**:
+  - **ICP Fit (`0–100`)**: Weighted industry (`35%`), size (`25%`), tech stack (`20%`), and target buyer role (`20%`) fit.
+  - **Buying Intent (`0–100`)**: Exponential half-life decay formula $\text{Score} = \text{weight} \times 0.5^{(\text{age} / \text{halfLife})}$ prioritizing fresh hiring, funding, leadership, and tech changes.
+  - **Data Confidence (`0–100`)**: Verifies email ratio, direct tech probes, and signal diversity before computing `Priority Score = 0.40 * Fit + 0.60 * Intent`.
+- **Dual Runtime Architecture**: Runs cleanly in **Direct BYOK Mode** (zero extra containers needed after cloning!) or **Local Guilds.run Mode** (`:8080` + 13 MCP tools via `/mcp/sse`).
+
 ---
 
-## 🚀 Quick Start (Localhost Self-Hosted BYOK)
+## Quick Start (Clone & Run Locally in 3 Minutes)
 
-### 1. Install Dependencies & Build Shared Types
+### Prerequisites
+- **Node.js 20+** and **npm 10+**
+- **PostgreSQL 14+** (local Docker container on port `5433`, local Postgres, or a free [Neon](https://neon.tech) PostgreSQL URL)
+
+### 1. Clone, Install & Build Shared Types
 ```bash
+git clone https://github.com/codeWithkrish123/signalflow-gtm.git
+cd signalflow-gtm
 npm install
 npm run build --workspace=@signalflow/shared
 ```
 
-### 2. Configure Your Local Environment (`keys/app.env` is gitignored)
+### 2. Start PostgreSQL (Skip if using Neon or existing Postgres)
+```bash
+docker run -d --name signalflow-postgres \
+  -e POSTGRES_USER=agent_platform \
+  -e POSTGRES_PASSWORD=agent_pass \
+  -e POSTGRES_DB=agent_platform \
+  -p 5433:5432 postgres:16
+```
+
+### 3. Configure Environment (`keys/app.env` is gitignored)
+**macOS / Linux (Bash):**
 ```bash
 cp .env.example keys/app.env
 ```
-Fill in `DATABASE_URL` (PostgreSQL on port `5433` or Neon URL) and either:
-- **Direct BYOK Mode (`LLM_RUNTIME_MODE=direct_byok`):** No Docker Guilds required — enter your own OpenRouter / OpenAI / Gemini key + Tavily/Hunter keys directly in the **Settings** modal.
-- **Full Guilds Docker Mode (`GUILDS_INTEGRATION_ENABLED=true`):** Start `apps/guilds` via `docker compose up -d` and configure your LLM provider at `http://127.0.0.1:8080`.
+**Windows (PowerShell):**
+```powershell
+Copy-Item .env.example keys\app.env
+```
 
-### 3. Verify Environment Preflight
+Edit `keys/app.env`:
+- Set `DATABASE_URL=postgresql://agent_platform:agent_pass@127.0.0.1:5433/agent_platform` *(or your Neon `?sslmode=require` URL)*.
+- For zero-extra-container local usage, set **`LLM_RUNTIME_MODE=direct_byok`** and keep `GUILDS_INTEGRATION_ENABLED=false` (you can paste your OpenRouter/OpenAI/Gemini + Tavily/Hunter keys directly in the UI **Settings** modal!).
+- Leave `AUTH_MODE=optional-local` for zero-friction single-user local development, or set `AUTH_MODE=required` + `BYOK_STRICT_ISOLATION=true` + 32+ char secrets to test multi-tenant cloud auth locally.
+
+### 4. Verify Setup & Launch
 ```bash
 npm run doctor
-```
-
-### 4. Start Backend (`:4001`) & Next.js Frontend (`:3000`)
-```bash
 npm run dev --workspace=@signalflow/backend
+```
+In a second terminal:
+```bash
 npm run dev --workspace=@signalflow/web
 ```
+Open **[http://localhost:3000](http://localhost:3000)** *(Backend API runs on port **`4001`** — tables migrate automatically from `apps/backend/src/db/schema.sql` on first boot)*.
 
-Open [http://localhost:3000](http://localhost:3000), open **Settings** to save your BYOK keys (encrypted in PostgreSQL), onboard your company, approve an ICP draft, run natural-language prospect searches, and compare buyer readiness.
+> **Running Tests**: Once PostgreSQL is running at `DATABASE_URL`, run `npm test --workspace=@signalflow/backend` to execute the 44-test backend security, workflow, BYOK vault, and scoring verification suite.
 
 ---
 
-## ☁️ Zero-Budget Public Cloud Deployment (Cloudflare + Render/Oracle + Neon)
+## Repository Layout
 
-1. **PostgreSQL (`$0/mo` — Neon Free Tier):** Copy your Neon connection string (`?sslmode=require`) into `DATABASE_URL`.
-2. **Backend (`$0/mo` — Render Free via `render.yaml` or Oracle Always-Free ARM VM):** Set `AUTH_MODE=required`, `BYOK_STRICT_ISOLATION=true`, `LLM_RUNTIME_MODE=direct_byok` (or `guilds` on Docker VM), `AUTH_JWT_SECRET`, `CREDENTIALS_MASTER_KEY`, and `ALLOWED_ORIGINS`.
-   - Visitors create isolated accounts and bring their own encrypted LLM + enrichment keys (`$0` API cost to the host owner).
-3. **Frontend (`$0/mo` — Cloudflare Workers via `@opennextjs/cloudflare`):** Deploy `apps/web` with `BACKEND_API_URL` pointing at your hosted backend URL and get a free `https://<app>.workers.dev` domain with automatic SSL.
+```text
+├── apps/
+│   ├── backend/             # Fastify 4 TypeScript API (Port 4001), DB repositories, BYOK Vault, 4-Agent Orchestration & MCP
+│   └── web/                 # Next.js 14 App Router UI (Port 3000), BFF SSE Proxy & Cloudflare OpenNext config
+├── packages/
+│   └── shared/              # Shared Zod contracts & deterministic 3-pillar half-life scoring engine
+├── guilds/                  # Declarative 4-agent team recipe (gtm-research-guild.json)
+├── docs/                    # Architecture guide (ARCHITECTURE.md) & integration specs
+├── scripts/                 # Preflight environment check (npm run doctor)
+├── render.yaml              # Render Blueprint deployment config for production backend
+└── .env.example             # Environment configuration template (copy to keys/app.env)
+```
 
-## Guilds research issue
+---
 
-See [`ISSUE_IS_MAIN.md`](./ISSUE_IS_MAIN.md) for the documented issue, request
-and provider flow, findings, implemented fixes, verification, and remaining
-reliability work for fresh Guilds agent results in the UI.
+## Multi-Tenant Cloud Deployment (`$0` Free Tier Friendly)
+
+SignalFlow GTM ships ready for isolated multi-user public hosting where visitors create accounts and bring their own encrypted API keys:
+1. **PostgreSQL (Neon)**: Create a Postgres 16 database and pass `?sslmode=require` as `DATABASE_URL` (`schema.sql` auto-migrates on boot).
+2. **Backend (Render via [`render.yaml`](./render.yaml))**: Deploy `@signalflow/backend` with `NODE_ENV=production`, `AUTH_MODE=required`, `BYOK_STRICT_ISOLATION=true`, `LLM_RUNTIME_MODE=direct_byok`, `AUTH_JWT_SECRET`, `CREDENTIALS_MASTER_KEY`, and `ALLOWED_ORIGINS`.
+3. **Frontend (Render Node Web Service or Cloudflare Workers via `@opennextjs/cloudflare`)**: Point `BACKEND_API_URL` at your backend URL (`apps/web/wrangler.toml` and `apps/web/open-next.config.ts` are pre-configured).
+
+---
+
+## License
+
+Licensed under the [MIT License](./LICENSE).
